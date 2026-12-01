@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Unlimited — Campus Student Mobility Survey</title>
+  <style>
+    :root {
+      --navy: #0f2537;
+      --navy-light: #1a3a54;
+      --gold: #d99b26;
+      --teal: #15803d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff; padding: 1.4rem 1.25rem;
+    }
+    .header-inner { max-width: 820px; margin: 0 auto; }
+    .badge {
+      display: inline-block; font-size: 0.72rem; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #fbbf24; font-weight: 700; margin-bottom: 0.25rem;
+    }
+    h1 { margin: 0 0 0.35rem; font-size: 1.45rem; }
+    .subtitle { margin: 0; font-size: 0.9rem; color: #cbd5e1; }
+    .container { max-width: 820px; margin: 1.25rem auto 3rem; padding: 0 1rem; }
+
+    /* Fleet Slideshow Styles */
+    .slideshow-card {
+      background: var(--card); border-radius: 12px; overflow: hidden;
+      margin-bottom: 1.25rem; box-shadow: 0 2px 8px rgba(15, 37, 55, 0.12);
+      border: 1px solid #e2e8f0; position: relative;
+    }
+    .slide { display: none; position: relative; }
+    .slide.active { display: block; animation: fadeIn 0.45s ease; }
+    @keyframes fadeIn { from { opacity: 0.6; } to { opacity: 1; } }
+    .slide-img-wrap {
+      position: relative; width: 100%; height: 270px; background: #0f172a; overflow: hidden;
+    }
+    @media (max-width: 600px) { .slide-img-wrap { height: 210px; } }
+    .slide-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .slide-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(15, 37, 55, 0.92) 8%, rgba(15, 37, 55, 0.15) 65%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 1.15rem 1.35rem; color: #fff;
+    }
+    .slide-tag {
+      display: inline-block; width: fit-content; background: var(--gold); color: #0f2537;
+      font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 0.2rem 0.55rem; border-radius: 4px; margin-bottom: 0.35rem;
+    }
+    .slide-title { font-size: 1.2rem; font-weight: 700; margin: 0 0 0.2rem; }
+    .slide-meta { font-size: 0.85rem; color: #e2e8f0; margin: 0; }
+    .slide-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(15, 37, 55, 0.72); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+      width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+      font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s; z-index: 2;
+    }
+    .slide-nav:hover { background: var(--navy); }
+    .slide-prev { left: 12px; }
+    .slide-next { right: 12px; }
+    .slide-dots {
+      display: flex; justify-content: center; align-items: center; gap: 0.45rem;
+      padding: 0.6rem; background: #f8fafc; border-top: 1px solid #e2e8f0;
+    }
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1;
+      border: none; cursor: pointer; padding: 0; transition: all 0.2s;
+    }
+    .dot.active { background: var(--navy); width: 22px; border-radius: 5px; }
+
+    /* Form Styles */
+    .card {
+      background: var(--card); border-radius: 10px; padding: 1.35rem;
+      margin-bottom: 1.1rem; box-shadow: 0 1px 4px rgba(15, 37, 55, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+    .card h2 {
+      margin: 0 0 0.85rem; font-size: 1.05rem; color: var(--navy);
+      border-left: 4px solid var(--gold); padding-left: 0.65rem;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    label.field-label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem; }
+    select, input[type="text"], input[type="tel"], textarea {
+      width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 0.92rem; background: #fff;
+    }
+    .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    @media (max-width: 640px) { .option-grid { grid-template-columns: 1fr; } }
+    .check-card {
+      display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s; font-size: 0.88rem;
+    }
+    .check-card:hover { border-color: var(--navy-light); background: #f8fafc; }
+    .check-card input { margin-top: 0.2rem; accent-color: var(--navy); }
+    .pill-note {
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+      padding: 0.65rem 0.85rem; border-radius: 7px; font-size: 0.85rem; margin-bottom: 0.85rem;
+    }
+    .btn-submit {
+      width: 100%; padding: 0.85rem; background: var(--navy); color: #fff;
+      border: none; border-radius: 8px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .btn-submit:hover { background: var(--navy-light); }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+    .status-banner {
+      display: none; padding: 0.9rem 1rem; border-radius: 8px; margin-top: 1rem;
+      font-size: 0.92rem; font-weight: 600;
+    }
+    .status-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .status-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="badge">Student Mobility &amp; Campus Launch Research</div>
+    <h1>Travel Unlimited — University Student Survey</h1>
+    <p class="subtitle">Explore our planned campus fleet below and tell us which vehicles &amp; services you would use.</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- FLEET PREVIEW SLIDESHOW -->
+  <div class="slideshow-card" id="fleetSlideshow">
+    <button type="button" class="slide-nav slide-prev" aria-label="Previous vehicle" onclick="changeSlide(-1)">&#10094;</button>
+    <button type="button" class="slide-nav slide-next" aria-label="Next vehicle" onclick="changeSlide(1)">&#10095;</button>
+
+    <!-- Slide 1: Class A Sedan -->
+    <div class="slide active">
+      <div class="slide-img-wrap">
+        <img src="https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=1000&q=80" alt="Class A Sedan — Campus Commuter & Date Night Car" />
+        <div class="slide-overlay">
+          <span class="slide-tag">Class A &bull; Economy Sedans ($30/Day)</span>
+          <h3 class="slide-title">Toyota Axio, Nissan Note e-Power, VW &amp; Audi Sedans</h3>
+          <p class="slide-meta">120 km free/day &bull; $40 refundable deposit ($0 deposit on one-way student intercity trips)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Class B Mini SUV -->
+    <div class="slide">
+      <div class="slide-img-wrap">
+        <img src="https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1000&q=80" alt="Class B Mini SUV — Intercity & Luggage Trips" />
+        <div class="slide-overlay">
+          <span class="slide-tag">Class B &bull; Mini SUVs &amp; Crossovers ($45/Day)</span>
+          <h3 class="slide-title">Mazda CX-5, Toyota RAV4, Sienta &amp; Compact SUVs</h3>
+          <p class="slide-meta">120 km free/day &bull; $55 refundable deposit ($0 deposit on one-way student intercity trips)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: Class C Open Pick-Up -->
+    <div class="slide">
+      <div class="slide-img-wrap">
+        <img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1000&q=80" alt="Class C Open Pick-Up Truck — Fieldwork & Hostel Moving" />
+        <div class="slide-overlay">
+          <span class="slide-tag">Class C &bull; Open Pick-Up Trucks ($60/Day)</span>
+          <h3 class="slide-title">Toyota Hilux, Ford Ranger, Nissan &amp; Isuzu Pick-Ups</h3>
+          <p class="slide-meta">120 km free/day &bull; $75 refundable deposit &bull; Built for hostel moving &amp; field research</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Class D 16-Seater Bus -->
+    <div class="slide">
+      <div class="slide-img-wrap">
+        <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1000&q=80" alt="Class D 16-Seater Bus — Group Shuttles & Tours" />
+        <div class="slide-overlay">
+          <span class="slide-tag">Class D &bull; 16-Seater Shuttles ($60/Day + Chauffeur Included)</span>
+          <h3 class="slide-title">Toyota Quantum, Nissan NV350 &amp; Group Charter Buses</h3>
+          <p class="slide-meta">Dedicated company chauffeur included &bull; $90 deposit &bull; Ideal for club tours &amp; group trips</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-dots" id="slideDots">
+      <button type="button" class="dot active" onclick="goToSlide(0)" aria-label="Slide 1"></button>
+      <button type="button" class="dot" onclick="goToSlide(1)" aria-label="Slide 2"></button>
+      <button type="button" class="dot" onclick="goToSlide(2)" aria-label="Slide 3"></button>
+      <button type="button" class="dot" onclick="goToSlide(3)" aria-label="Slide 4"></button>
+    </div>
+  </div>
+
+  <form id="surveyForm">
+    <!-- Section 1: Student Profile -->
+    <div class="card">
+      <h2>1. Student &amp; Campus Profile</h2>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="campus">University / Institution *</label>
+          <select id="campus" required>
+            <option value="">Select your institution...</option>
+            <option>University of Zimbabwe (UZ)</option>
+            <option>Harare Institute of Technology (HIT)</option>
+            <option>Chinhoyi University of Technology (CUT)</option>
+            <option>Midlands State University (MSU)</option>
+            <option>National University of Science &amp; Technology (NUST)</option>
+            <option>Bindura University of Science Education (BUSE)</option>
+            <option>Women's University in Africa (WUA)</option>
+            <option>Africa University (AU)</option>
+            <option>Other College / Polytechnic</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="stage">Current Academic Stage *</label>
+          <select id="stage" required>
+            <option value="">Select stage...</option>
+            <option>1st / 2nd Year Undergraduate</option>
+            <option>3rd Year — Preparing for / On Industrial Attachment</option>
+            <option>4th / Final Year Undergraduate</option>
+            <option>Postgraduate / Master's Student</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="license">Driver's License Status *</label>
+          <select id="license" required>
+            <option value="">Select license status...</option>
+            <option>Valid Driver's License (Held 12+ months — Self-Drive Eligible)</option>
+            <option>Valid Driver's License (Under 12 months)</option>
+            <option>Learner's License / No License (Taxi, Chauffeur &amp; Bus Eligible)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="budget">Primary Mobility Funding Source *</label>
+          <select id="budget" required>
+            <option value="">Select funding source...</option>
+            <option>Parental / Guardian Allowance</option>
+            <option>Industrial Attachment Stipend / Part-Time Income</option>
+            <option>Split Costs with Friends / Group Carpool</option>
+            <option>Departmental / Research Grant</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Demand & Hiring Modes -->
+    <div class="card">
+      <h2>2. Service Interest &amp; Hiring Modes</h2>
+      <div style="margin-bottom: 0.9rem;">
+        <label class="field-label" for="interest">How likely are you to use Travel Unlimited once launched on campus? *</label>
+        <select id="interest" required>
+          <option value="">Select likelihood...</option>
+          <option>Definitely — I need affordable transport options</option>
+          <option>Likely — Especially for attachment, dates, or semester travel</option>
+          <option>Maybe — Depends on pricing and group split options</option>
+          <option>Unlikely</option>
+        </select>
+      </div>
+
+      <label class="field-label">Which hiring modes would you use? (Select all that apply)</label>
+      <div class="option-grid">
+        <label class="check-card">
+          <input type="checkbox" name="modes" value="Self-Drive (120km free/day)" />
+          <span><strong>Self-Drive</strong><br /><small>Independent driving with 120 km free daily mileage</small></span>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" name="modes" value="Campus-to-Town Taxi" />
+          <span><strong>Point-to-Point Taxi</strong><br /><small>Fast campus-to-CBD errands &amp; evening dates</small></span>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" name="modes" value="Chauffeur-Driven" />
+          <span><strong>Chauffeur-Driven</strong><br /><small>Events, graduations, weddings &amp; VIP pickups</small></span>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" name="modes" value="Group Bus Charter" />
+          <span><strong>16-Seater Group Shuttle</strong><br /><small>Club trips, sports tours &amp; home-return shuttles</small></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Section 3: Vehicle Classes & Use Cases -->
+    <div class="card">
+      <h2>3. Preferred Vehicle Classes &amp; Trip Purpose</h2>
+      <div class="pill-note">
+        <strong>Student Perk:</strong> Verified students pay <strong>$0 security deposit</strong> on one-way intercity trips (e.g., Harare–Bulawayo/Mutare/Gweru) with a valid Student ID!
+      </div>
+
+      <label class="field-label">Which vehicle classes interest you most?</label>
+      <div class="option-grid" style="margin-bottom: 1rem;">
+        <label class="check-card">
+          <input type="checkbox" name="classes" value="Class A Sedan ($30/day | $40 dep)" />
+          <span><strong>Class A: Sedan ($30/day)</strong><br /><small>Refundable deposit: $40 ($0 one-way intercity)</small></span>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" name="classes" value="Class B Mini SUV ($45/day | $55 dep)" />
+          <span><strong>Class B: Mini SUV ($45/day)</strong><br /><small>Refundable deposit: $55 ($0 one-way intercity)</small></span>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" name="classes" value="Class C Open Pick-Up ($60/day | $75 dep)" />
+          <span><strong>Class C: Open Pick-Up ($60/day)</strong><br /><small>Refundable deposit: $75 — luggage &amp; fieldwork</small></span>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" name="classes" value="Class D 16-Seater Bus ($60/day | $90 dep)" />
+          <span><strong>Class D: 16-Seater Bus ($60/day)</strong><br /><small>Includes chauffeur | Deposit: $90</small></span>
+        </label>
+      </div>
+
+      <label class="field-label">Primary occasions you would book for:</label>
+      <div class="option-grid">
+        <label class="check-card">
+          <input type="checkbox" name="useCases" value="Industrial Attachment Carpool" />
+          <span>Industrial Attachment Daily Carpool (split 3–4 ways)</span>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" name="useCases" value="One-Way Intercity Home Return ($0 Deposit)" />
+          <span>End-of-Semester One-Way Intercity Travel ($0 Deposit)</span>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" name="useCases" value="Leisure, Dates & Weekend Outings" />
+          <span>Dinner Dates, Social Outings &amp; Weekend Getaways</span>
+        </label>
+        <label class="check-card">
+          <input type="checkbox" name="useCases" value="Academic Field Research / Moving Luggage" />
+          <span>Academic Field Research / Moving Hostel Luggage</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Section 4: Waitlist & Feedback -->
+    <div class="card">
+      <h2>4. Early Access &amp; Student Promo Waitlist (Optional)</h2>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="contact">WhatsApp Number (for launch discount code)</label>
+          <input type="tel" id="contact" placeholder="e.g., +263 77 123 4567" />
+        </div>
+        <div>
+          <label class="field-label" for="comments">Suggestions or Preferred Routes</label>
+          <input type="text" id="comments" placeholder="e.g., UZ to Msasa attachment shuttle" />
+        </div>
+      </div>
+
+      <div style="margin-top: 1.15rem;">
+        <button type="submit" class="btn-submit" id="submitBtn">Submit Survey Response</button>
+      </div>
+      <div id="statusBanner" class="status-banner"></div>
+    </div>
+  </form>
+</div>
+
+<script>
+  // --- Slideshow Controls ---
+  let currentSlide = 0;
+  const slides = document.querySelectorAll(".slide");
+  const dots = document.querySelectorAll(".dot");
+  let slideTimer = setInterval(() => changeSlide(1), 4500);
+
+  function showSlide(index) {
+    currentSlide = (index + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle("active", i === currentSlide));
+    dots.forEach((d, i) => d.classList.toggle("active", i === currentSlide));
+  }
+
+  function changeSlide(step) {
+    clearInterval(slideTimer);
+    showSlide(currentSlide + step);
+    slideTimer = setInterval(() => changeSlide(1), 4500);
+  }
+
+  function goToSlide(index) {
+    clearInterval(slideTimer);
+    showSlide(index);
+    slideTimer = setInterval(() => changeSlide(1), 4500);
+  }
+
+  // --- Google Sheets Submission ---
+  const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyZAUHQHknlhWv2iqEmWjnS5-K7ZSRJZkY2Dtmok8G7n-ASFGIdhEPGi5vydj5A9Z4/exec";
+
+  document.getElementById("surveyForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const submitBtn = document.getElementById("submitBtn");
+    const banner = document.getElementById("statusBanner");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting response...";
+    banner.style.display = "none";
+
+    const getChecked = (name) =>
+      Array.from(document.querySelectorAll(`input[name="${name}"]:checked`))
+        .map((el) => el.value)
+        .join("; ");
+
+    const payload = {
+      timestamp: new Date().toLocaleString(),
+      campus: document.getElementById("campus").value,
+      stage: document.getElementById("stage").value,
+      license: document.getElementById("license").value,
+      budget: document.getElementById("budget").value,
+      interest: document.getElementById("interest").value,
+      modes: getChecked("modes") || "None selected",
+      classes: getChecked("classes") || "None selected",
+      useCases: getChecked("useCases") || "None selected",
+      contact: document.getElementById("contact").value.trim() || "Not provided",
+      comments: document.getElementById("comments").value.trim() || ""
+    };
+
+    try {
+      if (!GOOGLE_SHEET_WEBHOOK_URL.startsWith("https://")) {
+        throw new Error("Google Sheet Web App URL has not been configured yet.");
+      }
+
+      await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      const localLog = JSON.parse(localStorage.getItem("tu_remote_backup") || "[]");
+      localLog.push(payload);
+      localStorage.setItem("tu_remote_backup", JSON.stringify(localLog));
+
+      banner.className = "status-banner status-success";
+      banner.textContent = "Thank you! Your response has been recorded for Travel Unlimited's campus launch.";
+      banner.style.display = "block";
+      document.getElementById("surveyForm").reset();
+    } catch (err) {
+      banner.className = "status-banner status-error";
+      banner.textContent = "Submission error: " + err.message;
+      banner.style.display = "block";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit Survey Response";
+    }
+  });
+</script>
+
+</body>
+</html>
